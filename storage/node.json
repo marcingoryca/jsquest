@@ -1,0 +1,10 @@
+{
+    "id": "node",
+    "name": "Node.js",
+    "version": "22.14.0",
+    "path": "C:\\developer\\nodejs\\node.exe",
+    "arguments": [],
+    "detectedAt": "2026-12-09T17:59:50+01:00",
+    "cacheVersion": 1,
+    "cachedAt": "2026-12-09T17:59:50+01:00"
+}
