@@ -18,28 +18,28 @@ final class ExerciseRunner
     {
         $found = Curriculum::findExercise($exerciseId);
         if ($found === null) {
-            throw new \InvalidArgumentException('Nie znaleziono takiego zadania.');
+            throw new \InvalidArgumentException(Lang::t('Nie znaleziono takiego zadania.', 'No such exercise was found.'));
         }
 
         $exercise = $found['lesson']['exercise'];
         $tests = $exercise['tests'] ?? [];
         if ($tests === []) {
-            throw new \RuntimeException('To zadanie nie ma jeszcze skonfigurowanych testów.');
+            throw new \RuntimeException(Lang::t('To zadanie nie ma jeszcze skonfigurowanych testów.', 'This exercise has no tests configured yet.'));
         }
 
         $code = Sandbox::normalizeCode($code);
         if (trim($code) === '') {
-            throw new \InvalidArgumentException('Napisz trochę kodu, zanim uruchomisz testy.');
+            throw new \InvalidArgumentException(Lang::t('Napisz trochę kodu, zanim uruchomisz testy.', 'Write some code before running the tests.'));
         }
         if (strlen($code) > self::MAX_CODE_BYTES) {
-            throw new \InvalidArgumentException('Kod jest zbyt długi (limit 60 kB).');
+            throw new \InvalidArgumentException(Lang::t('Kod jest zbyt długi (limit 60 kB).', 'The code is too long (60 kB limit).'));
         }
 
         $forbidden = Sandbox::forbiddenConstructs($code);
         if ($forbidden !== []) {
             throw new \InvalidArgumentException(
-                'Kod zawiera niedozwolone konstrukcje: ' . implode(', ', $forbidden)
-                . '. W tej piaskownicy nie uruchamiamy procesów, połączeń sieciowych ani dynamicznego kodu.'
+                Lang::t('Kod zawiera niedozwolone konstrukcje: ', 'The code contains forbidden constructs: ') . implode(', ', $forbidden)
+                . Lang::t('. W tej piaskownicy nie uruchamiamy procesów, połączeń sieciowych ani dynamicznego kodu.', '. This sandbox does not run processes, network connections or dynamic code.')
             );
         }
 
@@ -76,7 +76,7 @@ final class ExerciseRunner
                 } catch (\Throwable $exception) {
                     $result = [
                         'passed' => false,
-                        'message' => 'Błąd wykonania testu: ' . $exception->getMessage(),
+                        'message' => Lang::t('Błąd wykonania testu: ', 'Test execution error: ') . $exception->getMessage(),
                         'actual' => null,
                         'expected' => null,
                         'console' => '',
@@ -128,7 +128,7 @@ final class ExerciseRunner
             'source' => $this->runSourceTest($test, $code),
             default => [
                 'passed' => false,
-                'message' => 'Nieznany typ testu: ' . $mode,
+                'message' => Lang::t('Nieznany typ testu: ', 'Unknown test type: ') . $mode,
                 'actual' => null,
                 'expected' => null,
                 'console' => '',
@@ -148,7 +148,7 @@ final class ExerciseRunner
 
         if ($run['timedOut']) {
             return $this->failure(
-                'Przekroczono limit czasu (' . $timeout . ' s). Sprawdź, czy nie ma nieskończonej pętli.',
+                Lang::t('Przekroczono limit czasu (', 'Time limit exceeded (') . $timeout . Lang::t(' s). Sprawdź, czy nie ma nieskończonej pętli.', ' s). Check for an infinite loop.'),
                 null,
                 $test['expect'] ?? null,
                 $stderr,
@@ -157,7 +157,7 @@ final class ExerciseRunner
         }
 
         if ($run['truncated']) {
-            return $this->failure('Program wygenerował zbyt dużo danych wyjściowych.', null, null, $stderr, []);
+            return $this->failure(Lang::t('Program wygenerował zbyt dużo danych wyjściowych.', 'The program produced too much output.'), null, null, $stderr, []);
         }
 
         $actual = $this->normalizeOutput($run['stdout']);
@@ -177,7 +177,7 @@ final class ExerciseRunner
 
         if ($run['exitCode'] !== 0 && $expectedExit === 0) {
             return $this->failure(
-                'Program zakończył się kodem błędu (' . $run['exitCode'] . ').'
+                Lang::t('Program zakończył się kodem błędu (', 'The program exited with an error code (') . $run['exitCode'] . ').'
                 . ($stderr !== '' ? "\n" . $stderr : ''),
                 $actual,
                 $expected,
@@ -189,8 +189,8 @@ final class ExerciseRunner
         return [
             'passed' => $passed,
             'message' => $passed
-                ? 'Dane wyjściowe są poprawne.'
-                : 'Program wypisał inny tekst niż oczekiwany.',
+                ? Lang::t('Dane wyjściowe są poprawne.', 'The output is correct.')
+                : Lang::t('Program wypisał inny tekst niż oczekiwany.', 'The program printed different text than expected.'),
             'actual' => $actual,
             'expected' => $expected,
             'console' => $stderr,
@@ -209,14 +209,14 @@ final class ExerciseRunner
         $result = @preg_match($pattern, $code);
 
         if ($result === false) {
-            return $this->failure('Nieprawidłowy wzorzec testu źródłowego.', null, $pattern, '', []);
+            return $this->failure(Lang::t('Nieprawidłowy wzorzec testu źródłowego.', 'Invalid source test pattern.'), null, $pattern, '', []);
         }
 
         return [
             'passed' => $result === 1,
             'message' => $result === 1
-                ? ((string) ($test['success'] ?? 'Kod spełnia wymaganie.'))
-                : ((string) ($test['message'] ?? 'Kod nie spełnia wymagania.')),
+                ? ((string) ($test['success'] ?? Lang::t('Kod spełnia wymaganie.', 'The code meets the requirement.')))
+                : ((string) ($test['message'] ?? Lang::t('Kod nie spełnia wymagania.', 'The code does not meet the requirement.'))),
             'actual' => null,
             'expected' => null,
             'console' => '',
@@ -231,17 +231,17 @@ final class ExerciseRunner
     {
         $code = Sandbox::normalizeCode($code);
         if (trim($code) === '') {
-            throw new \InvalidArgumentException('Edytor jest pusty.');
+            throw new \InvalidArgumentException(Lang::t('Edytor jest pusty.', 'The editor is empty.'));
         }
         if (strlen($code) > self::MAX_CODE_BYTES) {
-            throw new \InvalidArgumentException('Kod jest zbyt długi (limit 60 kB).');
+            throw new \InvalidArgumentException(Lang::t('Kod jest zbyt długi (limit 60 kB).', 'The code is too long (60 kB limit).'));
         }
 
         $forbidden = Sandbox::forbiddenConstructs($code);
         if ($forbidden !== []) {
             throw new \InvalidArgumentException(
-                'Kod zawiera niedozwolone konstrukcje: ' . implode(', ', $forbidden)
-                . '. W tej piaskownicy nie uruchamiamy procesów, połączeń sieciowych ani dynamicznego kodu.'
+                Lang::t('Kod zawiera niedozwolone konstrukcje: ', 'The code contains forbidden constructs: ') . implode(', ', $forbidden)
+                . Lang::t('. W tej piaskownicy nie uruchamiamy procesów, połączeń sieciowych ani dynamicznego kodu.', '. This sandbox does not run processes, network connections or dynamic code.')
             );
         }
 

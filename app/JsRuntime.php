@@ -177,7 +177,7 @@ final class JsRuntime
         }
 
         throw new \RuntimeException(
-            'Nie znaleziono środowiska Node.js 20 lub nowszego. Zainstaluj Node.js LTS z nodejs.org i dodaj go do PATH.'
+            Lang::t('Nie znaleziono środowiska Node.js 20 lub nowszego. Zainstaluj Node.js LTS z nodejs.org i dodaj go do PATH.', 'No Node.js 20 or newer runtime was found. Install Node.js LTS from nodejs.org and add it to PATH.')
         );
     }
 

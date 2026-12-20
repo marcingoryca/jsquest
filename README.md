@@ -2,11 +2,21 @@ FULL AI GENERATED PLATFORM at the moment!
 
 Use with extreme caution and at own risk
 
-Now in Polish only
+Dostępna w językach polskim i angielskim (przełącznik PL / EN w górnym pasku).
+
+**Polski** | [English](README.en.md)
 
 # JSQuest
 
 Interaktywna akademia **JavaScriptu** w przeglądarce: **49 lekcji, 11 modułów, prawdziwe środowisko Node.js, edytor kodu i testy, które od razu sprawdzają rozwiązanie**. Bez filmów, bez konta i bez zewnętrznych zależności frontendu — całość działa lokalnie.
+
+## Języki (PL / EN)
+
+- Przełącznik **PL | EN** w górnym pasku zmienia interfejs i treść lekcji bez przeładowania strony.
+- Wybrany język zapisuje się w `localStorage` pod kluczem `jsquest-lang`; można też wymusić język parametrem `?lang=en` lub `?lang=pl`.
+- Polskie i angielskie zestawy treści (49 lekcji, 11 modułów) są ładowane odpowiednio z `content/modules/` i `content/modules/en/`; backend przełącza język parametrem `lang` w wywołaniach API (`bootstrap`, `run`, `playground`, `solution`, `health`).
+- Postęp, osiągnięcia i ustawienia (`jsquest:v1`) są wspólne dla obu języków.
+- Wersja angielska obejmuje wszystkie lekcje, zadania, podpowiedzi, komunikaty testów oraz interfejs.
 
 ## Co znajdziesz w środku
 

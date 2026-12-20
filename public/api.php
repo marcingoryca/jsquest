@@ -5,12 +5,15 @@ declare(strict_types=1);
 require dirname(__DIR__) . '/app/bootstrap.php';
 
 use App\Curriculum;
+use App\Lang;
 use App\ExerciseRunner;
 use App\JsRuntime;
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store, max-age=0');
 header('X-Content-Type-Options: nosniff');
+
+Lang::set((string) ($_GET['lang'] ?? 'pl'));
 
 $action = (string) ($_GET['action'] ?? '');
 
@@ -21,7 +24,7 @@ try {
             try {
                 $runtime = JsRuntime::info();
             } catch (\Throwable $exception) {
-                $runtime = ['id' => 'none', 'name' => 'Brak środowiska Node.js', 'version' => '', 'standard' => 'JavaScript'];
+                $runtime = ['id' => 'none', 'name' => Lang::t('Brak środowiska Node.js', 'No Node.js runtime'), 'version' => '', 'standard' => 'JavaScript'];
             }
 
             respond([
@@ -41,10 +44,10 @@ try {
             $code = (string) ($payload['code'] ?? '');
 
             if ($exerciseId === '') {
-                fail('Brak identyfikatora zadania.', 422);
+                fail(Lang::t('Brak identyfikatora zadania.', 'Missing exercise identifier.'), 422);
             }
             if (trim($code) === '') {
-                fail('Napisz trochę kodu, zanim uruchomisz testy.', 422);
+                fail(Lang::t('Napisz trochę kodu, zanim uruchomisz testy.', 'Write some code before running the tests.'), 422);
             }
 
             $runner = new ExerciseRunner();
@@ -57,7 +60,7 @@ try {
             $code = (string) ($payload['code'] ?? '');
             $stdin = (string) ($payload['stdin'] ?? '');
             if (trim($code) === '') {
-                fail('Edytor jest pusty.', 422);
+                fail(Lang::t('Edytor jest pusty.', 'The editor is empty.'), 422);
             }
 
             $runner = new ExerciseRunner();
@@ -67,12 +70,12 @@ try {
         case 'solution':
             $exerciseId = trim((string) ($_GET['id'] ?? ''));
             if ($exerciseId === '') {
-                fail('Brak identyfikatora zadania.', 422);
+                fail(Lang::t('Brak identyfikatora zadania.', 'Missing exercise identifier.'), 422);
             }
 
             $solution = Curriculum::solutionPayload($exerciseId);
             if ($solution === null) {
-                fail('Nie znaleziono rozwiązania.', 404);
+                fail(Lang::t('Nie znaleziono rozwiązania.', 'No solution was found.'), 404);
             }
 
             respond(['ok' => true, 'solution' => $solution]);
@@ -97,7 +100,7 @@ try {
             break;
 
         default:
-            fail('Nieznana akcja API.', 404);
+            fail(Lang::t('Nieznana akcja API.', 'Unknown API action.'), 404);
     }
 } catch (\InvalidArgumentException $exception) {
     fail($exception->getMessage(), 422);
@@ -106,7 +109,7 @@ try {
     fail(
         PHP_SAPI === 'cli' || (bool) ($_GET['debug'] ?? false)
             ? $exception->getMessage()
-            : 'Serwer napotkał błąd podczas wykonywania operacji.',
+            : Lang::t('Serwer napotkał błąd podczas wykonywania operacji.', 'The server encountered an error while performing the operation.'),
         500
     );
 }
@@ -133,7 +136,7 @@ function requireMethod(string $method): void
 {
     if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== $method) {
         header('Allow: ' . $method);
-        fail('Ta akcja wymaga metody ' . $method . '.', 405);
+        fail(Lang::t('Ta akcja wymaga metody ', 'This action requires the ') . $method . Lang::t('.', ' method.'), 405);
     }
 }
 
@@ -144,22 +147,22 @@ function jsonInput(): array
 {
     $length = (int) ($_SERVER['CONTENT_LENGTH'] ?? 0);
     if ($length > 400000) {
-        fail('Żądanie jest zbyt duże.', 413);
+        fail(Lang::t('Żądanie jest zbyt duże.', 'The request is too large.'), 413);
     }
 
     $raw = file_get_contents('php://input');
     if ($raw === false || trim($raw) === '') {
-        fail('Puste żądanie.', 422);
+        fail(Lang::t('Puste żądanie.', 'Empty request.'), 422);
     }
 
     try {
         $data = json_decode($raw, true, 512, JSON_THROW_ON_ERROR);
     } catch (\JsonException) {
-        fail('Nieprawidłowy JSON w żądaniu.', 422);
+        fail(Lang::t('Nieprawidłowy JSON w żądaniu.', 'Invalid JSON in the request.'), 422);
     }
 
     if (!is_array($data)) {
-        fail('Żądanie musi być obiektem JSON.', 422);
+        fail(Lang::t('Żądanie musi być obiektem JSON.', 'The request must be a JSON object.'), 422);
     }
 
     return $data;

@@ -63,7 +63,7 @@ final class Sandbox
 
             return [
                 'stdout' => '',
-                'stderr' => 'Nie udało się uruchomić procesu.',
+                'stderr' => Lang::t('Nie udało się uruchomić procesu.', 'Failed to start the process.'),
                 'exitCode' => -1,
                 'timedOut' => false,
                 'truncated' => false,
@@ -169,7 +169,7 @@ final class Sandbox
 
         $directory = JQ_RUNS . '/' . date('Ymd-His') . '-' . bin2hex(random_bytes(6));
         if (!@mkdir($directory, 0775, true) && !is_dir($directory)) {
-            throw new \RuntimeException('Nie można utworzyć katalogu roboczego.');
+            throw new \RuntimeException(Lang::t('Nie można utworzyć katalogu roboczego.', 'Cannot create the working directory.'));
         }
 
         return $directory;
@@ -244,7 +244,7 @@ final class Sandbox
             '/\bexecSync\s*\(/' => 'execSync()',
             '/\bspawnSync\s*\(/' => 'spawnSync()',
             '/\bworker_threads\b/' => 'worker_threads',
-            '/\b(?:node:)?(?:net|http2?|https|dgram|tls|dns|cluster)\b/' => 'moduły sieciowe',
+            '/\b(?:node:)?(?:net|http2?|https|dgram|tls|dns|cluster)\b/' => Lang::t('moduły sieciowe', 'network modules'),
             '/\bfetch\s*\(/' => 'fetch()',
             '/\bWebSocket\b/' => 'WebSocket',
             '/\bXMLHttpRequest\b/' => 'XMLHttpRequest',
@@ -252,7 +252,7 @@ final class Sandbox
             '/\beval\s*\(/' => 'eval()',
             '/\bnode:vm\b|\brequire\s*\(\s*[\'"]vm[\'"]\s*\)/' => 'vm',
             '/\bprocess\s*\.\s*(?:binding|dlopen|kill)\s*\(/' => 'process.binding()/dlopen()/kill()',
-            '/\bfs\s*\.\s*(?:rm|rmSync|unlink|unlinkSync|rmdir|rmdirSync|truncate|truncateSync)\s*\(/' => 'operacje usuwające pliki',
+            '/\bfs\s*\.\s*(?:rm|rmSync|unlink|unlinkSync|rmdir|rmdirSync|truncate|truncateSync)\s*\(/' => Lang::t('operacje usuwające pliki', 'file-deleting operations'),
         ];
 
         $found = [];
